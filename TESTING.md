@@ -43,3 +43,17 @@ Rendered the release in Chromium by injecting local HTML/CSS/JS into an in-memor
 - Screenshots saved under `assets/`.
 
 This is still a focused smoke test, not a complete security, cross-browser, accessibility or production readiness audit.
+
+## CSV parser performance baseline — 2026-12-08
+
+Run `node benchmarks/parser.bench.js` with Node.js 20+. The benchmark uses the existing parser (blob `923cd4b58992b0f85bf099cbe4a486ea037fd9d5`) and deterministic fictional CSV records with quoted commas and multiline values. One warm-up and seven measured runs per size verify every field of every parsed record outside the timed interval.
+
+Measured in Node.js v22.16.0 on Linux x64:
+
+| Data records | UTF-8 bytes | Median (ms) | Min (ms) | Max (ms) |
+| ---: | ---: | ---: | ---: | ---: |
+| 1,000 | 37,698 | 1.94 | 0.29 | 3.92 |
+| 10,000 | 396,798 | 8.99 | 3.06 | 31.38 |
+| 100,000 | 4,167,798 | 60.11 | 56.49 | 96.20 |
+
+All 21 timed runs and three warm-ups passed record and field assertions. Timings describe one environment and synthetic workload, not a performance guarantee or a complexity proof. Dataset generation and correctness checks are excluded from the measurements. This does not measure file reading, profiling, DOM rendering, memory usage or main-thread responsiveness in a real browser. The complete Node regression suite was not rerun for this benchmark-only change.
